@@ -1,0 +1,26 @@
+name: Validate Agent Skills
+description: Lint SKILL.md folders against the Agent Skills spec and fail the job on errors.
+inputs:
+  path:
+    description: Folder to search for skills (every SKILL.md below it is checked)
+    default: "."
+  profile:
+    description: spec, claude-code or lenient
+    default: spec
+  warnings-as-errors:
+    description: Fail on warnings too
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v5
+    - name: Validate skills
+      shell: bash
+      env:
+        SV_PATH: ${{ inputs.path }}
+        SV_PROFILE: ${{ inputs.profile }}
+        SV_STRICT: ${{ inputs.warnings-as-errors }}
+      run: |
+        extra=()
+        if [ "$SV_STRICT" = "true" ]; then extra+=(--warnings-as-errors); fi
+        uvx skills-validator-lite@0.1 scan --no-default-roots --root "$SV_PATH" --recursive --profile "$SV_PROFILE" --format github "${extra[@]}"

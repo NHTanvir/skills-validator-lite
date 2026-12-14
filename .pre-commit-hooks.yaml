@@ -1,0 +1,7 @@
+- id: skills-validator-lite
+  name: Validate Agent Skills
+  description: Lint SKILL.md files against the Agent Skills spec.
+  entry: skills-validator-lite check
+  language: python
+  files: SKILL\.md$
+  pass_filenames: true
